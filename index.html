@@ -2,15 +2,40 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Thirteen attractors you can turn, zoom, gather up and let go.">
     <title>Strange Attractor Visualizations</title>
     <link rel="stylesheet" href="src/styles/styles.css">
 </head>
 <body>
-    <div id="overlay">
-        <div id="attractor-name">Thomas Attractor</div>
-        <div id="hint">Spacebar: next attractor &middot; Drag: rotate &middot; Scroll: zoom</div>
-    </div>
+    <canvas id="stage" aria-label="Moving particles tracing the shape of an attractor" role="img"></canvas>
+
+    <header id="overlay">
+        <h1 id="attractor-name" aria-live="polite">Strange Attractors</h1>
+        <p id="credit" hidden>After a sketch by <a target="_blank" rel="noopener"></a></p>
+        <p id="unsupported">This page needs WebGL 2, which this browser does not offer.</p>
+    </header>
+
+    <div id="flash" aria-hidden="true"></div>
+
+    <footer id="controls">
+        <p id="hint" aria-live="polite"></p>
+        <nav aria-label="Attractors">
+            <button id="previous" type="button" aria-label="Previous attractor">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <input id="picker" type="range" min="0" step="1" value="0" aria-label="Choose an attractor">
+            <button id="next" type="button" aria-label="Next attractor">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </nav>
+    </footer>
+
+    <script src="src/javascript/attractors.js"></script>
     <script src="src/javascript/sketch.js"></script>
+    <script src="src/javascript/controls.js"></script>
 </body>
 </html>

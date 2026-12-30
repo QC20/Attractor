@@ -1,38 +1,225 @@
+:root {
+    --accent: 255, 255, 255;    /* set to each attractor's colour by controls.js */
+    --count: 13;
+    --dot: 22px;                /* distance between two dots in the picker */
+}
+
 html, body {
     margin: 0;
     padding: 0;
+    height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
     background: #000;
+    color: #fff;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    /* A long press must gather particles, not select text or open a menu */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-canvas {
+#stage {
     display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
 }
+
+.turning #stage { cursor: grabbing; }
+.swarm #stage { cursor: crosshair; }
+
+/* ── Title ─────────────────────────────────────────────────────── */
 
 #overlay {
     position: fixed;
-    top: 24px;
+    top: calc(24px + env(safe-area-inset-top));
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    pointer-events: none;
+}
+
+#overlay p, #controls p { margin: 0; }
+
+#attractor-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+#credit {
+    padding-top: 6px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#credit a {
+    color: inherit;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    pointer-events: auto;
+    display: inline-block;
+    padding: 6px 0;
+}
+
+#credit a:hover { color: #fff; }
+
+#unsupported { display: none; margin-top: 40vh; }
+.unsupported #unsupported { display: block; }
+.unsupported #controls { display: none; }
+
+/* ── Controls ──────────────────────────────────────────────────── */
+
+#controls {
+    position: fixed;
+    bottom: calc(14px + env(safe-area-inset-bottom));
     left: 0;
     right: 0;
     text-align: center;
     pointer-events: none;
-    z-index: 10;
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-}
-
-#attractor-name {
-    font-size: 18px;
-    font-weight: 300;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
-    transition: opacity 0.4s ease;
 }
 
 #hint {
-    margin-top: 8px;
-    font-size: 11px;
-    font-weight: 300;
-    letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.25);
+    min-height: 20px;
+    padding: 0 16px 10px;
+    font-size: 15px;
+    line-height: 20px;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 0 8px #000, 0 0 3px #000;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+#hint.visible { opacity: 1; }
+
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.8s ease;
+}
+
+.resting nav { opacity: 0.5; }
+
+nav button {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+nav svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+nav button:active { background: rgba(255, 255, 255, 0.14); }
+
+@media (hover: hover) {
+    nav button:hover { background: rgba(255, 255, 255, 0.1); }
+}
+
+/* One dot per attractor. It is a real slider, so it can be tapped, dragged
+   along to browse, or used from the keyboard and by screen readers. */
+#picker {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 0 1 calc(var(--count) * var(--dot));
+    min-width: 0;
+    height: 48px;
+    margin: 0;
+    background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 2px, transparent 2.6px)
+        0 50% / calc(100% / var(--count)) 100% repeat-x;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#picker::-webkit-slider-runnable-track { height: 48px; background: none; }
+#picker::-moz-range-track { height: 48px; background: none; }
+
+#picker::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: calc(100% / var(--count));
+    height: 48px;
+    background: radial-gradient(circle, rgb(var(--accent)) 0 5px, transparent 5.6px);
+}
+
+#picker::-moz-range-thumb {
+    width: calc(100% / var(--count));
+    height: 48px;
+    border: 0;
+    border-radius: 0;
+    background: radial-gradient(circle, rgb(var(--accent)) 0 5px, transparent 5.6px);
+}
+
+button:focus-visible, #picker:focus-visible, a:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+}
+
+/* ── Double-tap feedback ───────────────────────────────────────── */
+
+#flash {
+    position: fixed;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    border-radius: 50%;
+    border: 1.5px solid rgb(var(--accent));
+    opacity: 0;
+    pointer-events: none;
+}
+
+#flash::after {
+    content: '';
+    position: absolute;
+    inset: 32px;
+    border: solid #fff;
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateX(-4px) rotate(45deg);
+}
+
+#flash.back::after { transform: translateX(4px) rotate(-135deg); }
+
+#flash.go { animation: flash 0.6s ease-out; }
+
+@keyframes flash {
+    from { opacity: 0.9; transform: scale(0.6); }
+    to { opacity: 0; transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #flash.go { animation-name: flash-still; }
+    @keyframes flash-still { from { opacity: 0.9; } to { opacity: 0; } }
+}
+
+/* Phones held sideways: keep the middle of the screen for the attractor */
+@media (max-height: 480px) {
+    #overlay { top: calc(12px + env(safe-area-inset-top)); }
+    #attractor-name { font-size: 15px; }
+    #controls { bottom: env(safe-area-inset-bottom); }
+    #hint { padding-bottom: 0; }
 }

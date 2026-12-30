@@ -1,46 +1,56 @@
-# Thomas Attractor Visualization
+# Strange Attractors
 
-This repository offers a real-time, WebGL-powered visualization of the Thomas attractor, an intriguing model in chaotic dynamics and mathematical visualization. Perfect for creative coding enthusiasts, this project demonstrates advanced WebGL techniques, interactive graphics, and the captivating nature of strange attractors. Explore the chaotic beauty of mathematical systems and enhance your skills in real-time graphics programming with this engaging and educational project.
+Thirteen strange attractors, drawn live in the browser with WebGL. Each one is a small set of equations; thousands of particles follow them and trace out the shape. Turn them, zoom in, pull the particles together and let them go again.
 
-Feel free to check out some of my other repositories, where I’ve implemented various other attractors that you can view and navigate through.
+No build step and no dependencies.
 
-### Features
+### Controls
 
-- **Real-Time Rendering**: The visualization updates in real-time, creating a continuous, evolving display of the attractor.
-- **Interactive Controls**: Users can interact with the visualization using mouse movements and other controls to explore different aspects of the attractor.
-- **WebGL and Canvas**: Utilizes WebGL for efficient, GPU-accelerated rendering and an HTML5 canvas for a seamless browser-based experience.
+| | Touch | Mouse and keyboard |
+| --- | --- | --- |
+| Turn | Drag | Drag |
+| Zoom | Pinch | Scroll |
+| Gather the particles, then let go | Press and hold | Press and hold |
+| Next attractor | Double-tap | Space, → or double-click |
+| Previous attractor | Double-tap on the left side | ← or Shift + Space |
+| Jump to any attractor | Arrows and dots at the bottom | Arrows and dots at the bottom |
 
-### How It Works
+In Attractor 0 the particles follow your finger or pointer instead of turning.
 
-The core of the project is a WebGL script that generates and updates the Thomas attractor. By solving the differential equations at the heart of the attractor in real-time, the script creates a dynamic visual representation that evolves over time. Users can interact with the visualization to change the parameters and view the attractor from different angles.
+Every attractor has its own link: add its id to the address, for example `index.html#lorenz`.
 
-### Getting Started
+### The attractors
 
-To get started with the Thomas Attractor Visualization:
+Thomas, Lorenz, Sprott, Halvorsen, Peter de Jong, Aizawa, Chen–Lee, Attractor 0, Rössler, Quartic, Dadras, Chen and the Hénon phase portrait.
 
-1. **Clone the repository**:
-    ```sh
-    git clone https://github.com/your-username/thomas-attractor-visualization.git
-    ```
-2. **Navigate to the project directory**:
-    ```sh
-    cd thomas-attractor-visualization
-    ```
-3. **Open `index.html` in your browser** to view the visualization.
+Four of them are based on sketches from OpenProcessing, rewritten here from the underlying maths:
 
-### Requirements
+- [Chen–Lee](https://openprocessing.org/sketch/693631) by sequelaen
+- [Quartic](https://openprocessing.org/sketch/690412) by sequelaen
+- [Hénon phase portrait](https://openprocessing.org/sketch/441958) by JimmyLee, after Ale González
+- [Attractor 0](https://openprocessing.org/sketch/891122) by Lucas Collet, after Masaki Yamabe
 
-- A modern web browser with WebGL support.
-- No additional dependencies or installations are required.
+### Getting started
+
+```sh
+git clone https://github.com/QC20/Attractor.git
+cd Attractor
+```
+
+Then open `index.html` in a browser that supports WebGL 2.
+
+### Changing things
+
+- `src/javascript/attractors.js` holds the equations, colours and opening angles. To add an attractor, add an entry to the list; its size, centre and speed are measured automatically.
+- `src/javascript/sketch.js` moves and draws the particles. The settings at the top control the feel: `PACE` is the particle speed, `TRAIL` the length of the trails and `TURN` the idle rotation.
+- `src/javascript/controls.js` handles touch, mouse and keyboard, and the hints on screen.
+
+All motion is measured in seconds rather than frames, so it runs at the same speed on every screen.
 
 ### Contributing
 
-We welcome contributions from the creative coding community! If you have ideas for improvements or new features, please feel free to open an issue or submit a pull request.
+Ideas and improvements are welcome. Open an issue or submit a pull request.
 
 ### License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-We hope you enjoy exploring the chaotic beauty of the Thomas attractor through this visualization. Happy coding!
